@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Salary, Overtime & Savings Calculator</title>
+  <meta name="description" content="Free online salary, overtime, monthly expense, and savings planner. Track your income and calculate your monthly savings easily." />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-20">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Smart Salary & Savings</h1>
+        <p class="text-xs text-slate-400">Overtime, Expense & Budget Calculator</p>
+      </div>
+      <select id="currencySelect" onchange="calculateAll()" class="bg-slate-800 text-emerald-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 outline-none">
+        <option value="AED">AED (د.إ)</option>
+        <option value="BDT">BDT (৳)</option>
+        <option value="USD">USD ($)</option>
+        <option value="SAR">SAR (﷼)</option>
+        <option value="INR">INR (₹)</option>
+        <option value="EUR">EUR (€)</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4">
+    <!-- Summary Dashboard Card -->
+    <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-lg space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Net Monthly Savings</p>
+          <h2 id="netSavingsDisplay" class="text-3xl font-extrabold text-emerald-400 mt-0.5">0.00 AED</h2>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-slate-400">Savings Rate</p>
+          <span id="savingsRateDisplay" class="inline-block bg-emerald-500/20 text-emerald-300 text-sm font-bold px-2.5 py-0.5 rounded-full mt-1">0%</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
+          <p class="text-xs text-slate-400">Total Income</p>
+          <p id="totalIncomeDisplay" class="font-bold text-base text-white mt-0.5">0.00 AED</p>
+        </div>
+        <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
+          <p class="text-xs text-slate-400">Total Expenses</p>
+          <p id="totalExpenseDisplay" class="font-bold text-base text-rose-400 mt-0.5">0.00 AED</p>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs text-slate-400">
+          <span>Expense vs Income</span>
+          <span id="expenseRatioText">0% spent</span>
+        </div>
+        <div class="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden">
+          <div id="expenseBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Income & Overtime Section -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-slate-900">1. Monthly Income & Overtime</h3>
+        <span id="otEarnedBadge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">OT: 0.00</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Basic Monthly Salary</label>
+          <input id="basicSalary" type="number" min="0" placeholder="e.g. 3000" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Allowances / Bonus</label>
+          <input id="allowance" type="number" min="0" placeholder="e.g. 500" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Overtime Hours</label>
+          <input id="otHours" type="number" min="0" placeholder="e.g. 20" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Hourly OT Rate</label>
+          <input id="otRate" type="number" min="0" placeholder="e.g. 15" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly Expenses Section -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-slate-900">2. Monthly Expenses</h3>
+        <button onclick="addCustomExpense()" class="text-xs font-bold text-blue-600 hover:text-blue-700">+ Add Item</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Room / Rent</label>
+          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Food & Groceries</label>
+          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile & Internet</label>
+          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Transport / Fuel</label>
+          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Family Remittance</label>
+          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Other Bills</label>
+          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+        </div>
+      </div>
+
+      <div id="customExpensesList" class="space-y-2 pt-1"></div>
+    </section>
+
+    <!-- Action Buttons -->
+    <section class="flex gap-2">
+      <button onclick="resetForm()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm py-3 rounded-xl transition">Reset</button>
+      <button onclick="copySummary()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl transition shadow-sm">Copy Summary</button>
+    </section>
+
+    <!-- Yearly Projection Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-slate-500">Estimated 1-Year Savings</p>
+        <p id="yearlySavingsDisplay" class="text-lg font-extrabold text-slate-900 mt-0.5">0.00 AED</p>
+      </div>
+      <span class="text-xs text-slate-400 bg-slate-100 px-3 py-1.5 rounded-lg">12 Months Projection</span>
+    </section>
+  </main>
+
+  <script>
+    function getVal(id) {
+      const v = parseFloat(document.getElementById(id).value);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }
+
+    function addCustomExpense() {
+      const container = document.getElementById('customExpensesList');
+      const row = document.createElement('div');
+      row.className = 'flex gap-2 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Expense name (e.g. Gym)" class="flex-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+        <input type="number" min="0" placeholder="Amount" oninput="calculateAll()" class="expense-input w-28 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+        <button onclick="this.parentElement.remove(); calculateAll();" class="text-rose-500 font-bold px-2 py-1 text-sm">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function calculateAll() {
+      const currency = document.getElementById('currencySelect').value;
+      const basic = getVal('basicSalary');
+      const allowance = getVal('allowance');
+      const otHours = getVal('otHours');
+      const otRate = getVal('otRate');
+
+      const otTotal = otHours * otRate;
+      const totalIncome = basic + allowance + otTotal;
+
+      let totalExpense = 0;
+      document.querySelectorAll('.expense-input').forEach(inp => {
+        const val = parseFloat(inp.value);
+        if (!isNaN(val) && val > 0) totalExpense += val;
+      });
+
+      const netSavings = totalIncome - totalExpense;
+      const yearlySavings = netSavings * 12;
+
+      document.getElementById('otEarnedBadge').innerText = `OT: ${otTotal.toFixed(2)} ${currency}`;
+      document.getElementById('totalIncomeDisplay').innerText = `${totalIncome.toFixed(2)} ${currency}`;
+      document.getElementById('totalExpenseDisplay').innerText = `${totalExpense.toFixed(2)} ${currency}`;
+
+      const netEl = document.getElementById('netSavingsDisplay');
+      netEl.innerText = `${netSavings.toFixed(2)} ${currency}`;
+      netEl.className = netSavings >= 0
+        ? 'text-3xl font-extrabold text-emerald-400 mt-0.5'
+        : 'text-3xl font-extrabold text-rose-400 mt-0.5';
+
+      document.getElementById('yearlySavingsDisplay').innerText = `${yearlySavings.toFixed(2)} ${currency}`;
+
+      let savingsRate = 0;
+      let expenseRatio = 0;
+      if (totalIncome > 0) {
+        savingsRate = Math.max(0, Math.round((netSavings / totalIncome) * 100));
+        expenseRatio = Math.min(100, Math.round((totalExpense / totalIncome) * 100));
+      }
+
+      document.getElementById('savingsRateDisplay').innerText = `${savingsRate}%`;
+      document.getElementById('expenseRatioText').innerText = `${expenseRatio}% spent`;
+
+      const bar = document.getElementById('expenseBar');
+      bar.style.width = `${expenseRatio}%`;
+      bar.className = expenseRatio > 85
+        ? 'bg-rose-500 h-full transition-all duration-300'
+        : expenseRatio > 60
+          ? 'bg-amber-400 h-full transition-all duration-300'
+          : 'bg-emerald-500 h-full transition-all duration-300';
+    }
+
+    function resetForm() {
+      document.querySelectorAll('input[type="number"]').forEach(i => i.value = '');
+      document.getElementById('customExpensesList').innerHTML = '';
+      calculateAll();
+    }
+
+    function copySummary() {
+      const currency = document.getElementById('currencySelect').value;
+      const income = document.getElementById('totalIncomeDisplay').innerText;
+      const expense = document.getElementById('totalExpenseDisplay').innerText;
+      const savings = document.getElementById('netSavingsDisplay').innerText;
+      const yearly = document.getElementById('yearlySavingsDisplay').innerText;
+
+      const text = `Monthly Budget Summary:\n• Total Income: ${income}\n• Total Expenses: ${expense}\n• Net Monthly Savings: ${savings}\n• 1-Year Projection: ${yearly}`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Summary copied! You can paste and share it anywhere.');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', calculateAll);
+  </script>
+</body>
+</html>
