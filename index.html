@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="bn" dir="ltr">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Smart Salary, Overtime & Savings Calculator</title>
-  <meta name="description" content="Free salary, overtime, monthly expense, and savings calculator with Bangla, English, Hindi, Urdu, and Arabic support." />
+  <meta name="description" content="Free salary, normal & holiday overtime, monthly expense, and savings calculator with English, Bangla, Hindi, Urdu, and Arabic support." />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 pb-24">
@@ -13,12 +13,12 @@
     <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div>
         <h1 id="appTitle" class="text-lg font-bold tracking-tight">Smart Salary & Savings</h1>
-        <p id="appSubtitle" class="text-xs text-slate-400">Overtime, Expense & Budget Calculator</p>
+        <p id="appSubtitle" class="text-xs text-slate-400">Normal & Holiday Overtime, Expense & Budget Calculator</p>
       </div>
       <div class="flex items-center gap-2">
         <select id="langSelect" onchange="changeLanguage()" class="bg-slate-800 text-amber-300 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 outline-none">
-          <option value="bn">বাংলা</option>
           <option value="en">English</option>
+          <option value="bn">বাংলা</option>
           <option value="hi">हिन्दी</option>
           <option value="ur">اردو</option>
           <option value="ar">العربية</option>
@@ -38,7 +38,7 @@
   <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4">
     <!-- Saved Status Banner -->
     <div id="savedStatus" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center justify-between">
-      <span id="savedStatusText">Saved in browser</span>
+      <span id="savedStatusText">Your budget is auto-saved in this browser</span>
       <span>✓</span>
     </div>
 
@@ -79,10 +79,10 @@
     </section>
 
     <!-- Income & Overtime Section -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="incomeSectionTitle" class="font-bold text-sm text-slate-900">1. Monthly Income & Overtime</h3>
-        <span id="otEarnedBadge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">OT: 0.00</span>
+        <span id="otEarnedBadge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Total OT: 0.00</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -96,24 +96,56 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <div>
-          <label id="otHoursLabel" class="block text-xs font-semibold text-slate-600 mb-1">Overtime Hours</label>
-          <input id="otHours" type="number" min="0" placeholder="20" oninput="calculateAndSave()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+      <!-- Normal Overtime Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="normalOtBoxTitle" class="text-xs font-bold text-slate-800">Normal Overtime</span>
+          <span id="normalOtAmountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">0.00</span>
         </div>
-        <div>
-          <label id="otRuleLabel" class="block text-xs font-semibold text-slate-600 mb-1">OT Rule</label>
-          <select id="otMultiplier" onchange="calculateAndSave()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:border-emerald-500 outline-none">
-            <option id="otOpt125" value="1.25">1.25x (Normal)</option>
-            <option id="otOpt150" value="1.50">1.50x (Holiday/Night)</option>
-            <option id="otOpt100" value="1.00">1.00x (Basic)</option>
-          </select>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="normalOtHoursLabel" class="block text-xs font-semibold text-slate-600 mb-1">Normal OT Hours</label>
+            <input id="normalOtHours" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-2 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label id="normalOtTypeLabel" class="block text-xs font-semibold text-slate-600 mb-1">Normal OT Type</label>
+            <select id="normalOtMultiplier" onchange="calculateAndSave()" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-2 focus:border-blue-500 outline-none">
+              <option id="otOptStandard" value="1.25">1.25x (Standard OT)</option>
+              <option id="otOptNightExtra" value="1.50">1.50x (Night / Extra OT)</option>
+              <option id="otOptBasicHr" value="1.00">1.00x (Basic Hourly)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
+          <span id="normalOtRateLabel">Normal Hourly Rate (Basic ÷ 30 ÷ 8):</span>
+          <span id="normalOtRateDisplay" class="font-semibold text-slate-700">0.00 / hr</span>
         </div>
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-        <span id="autoOtFormulaLabel" class="text-slate-500">Hourly OT Rate (Basic ÷ 30 ÷ 8):</span>
-        <span id="autoOtRateDisplay" class="font-bold text-slate-800">0.00 / hr</span>
+      <!-- Holiday Overtime Box -->
+      <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="holidayOtBoxTitle" class="text-xs font-bold text-amber-950">Holiday / Off-day Overtime</span>
+          <span id="holidayOtAmountBadge" class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">0.00</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="holidayOtHoursLabel" class="block text-xs font-semibold text-amber-900 mb-1">Holiday OT Hours</label>
+            <input id="holidayOtHours" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="w-full text-sm bg-white border border-amber-300 rounded-xl px-3 py-2 focus:border-amber-500 outline-none" />
+          </div>
+          <div>
+            <label id="holidayOtTypeLabel" class="block text-xs font-semibold text-amber-900 mb-1">Holiday OT Rate</label>
+            <select id="holidayOtMultiplier" onchange="calculateAndSave()" class="w-full text-sm bg-white border border-amber-300 rounded-xl px-3 py-2 focus:border-amber-500 outline-none">
+              <option id="holOpt150" value="1.50">1.50x (Holiday / Off-day)</option>
+              <option id="holOpt200" value="2.00">2.00x (Double / Public Holiday)</option>
+              <option id="holOpt125" value="1.25">1.25x (Custom)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-amber-800/80 pt-0.5">
+          <span id="holidayOtRateLabel">Holiday Hourly Rate (Basic ÷ 30 ÷ 8):</span>
+          <span id="holidayOtRateDisplay" class="font-semibold text-amber-950">0.00 / hr</span>
+        </div>
       </div>
     </section>
 
@@ -172,67 +204,36 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'smart_salary_savings_v1';
+    const STORAGE_KEY = 'smart_salary_savings_v2';
 
     const translations = {
-      bn: {
-        dir: 'ltr',
-        appTitle: 'স্মার্ট বেতন ও সঞ্চয় হিসাব',
-        appSubtitle: 'ওভারটাইম, মাসিক খরচ ও জমানোর ক্যালকুলেটর',
-        netSavingsLabel: 'মাস শেষে নিট সঞ্চয়',
-        savingsRateLabel: 'সঞ্চয়ের হার',
-        totalIncomeLabel: 'মোট আয়',
-        totalExpenseLabel: 'মোট খরচ',
-        expenseVsIncomeLabel: 'আয় বনাম খরচ',
-        incomeSectionTitle: '১. মাসিক আয় ও ওভারটাইম',
-        otPrefix: 'ওটি',
-        basicSalaryLabel: 'বেসিক বেতন',
-        allowanceLabel: 'ভাতা / বোনাস',
-        otHoursLabel: 'ওভারটাইম ঘণ্টা',
-        otRuleLabel: 'ওভারটাইমের নিয়ম',
-        otOpt125: '১.২৫x (সাধারণ ওটি)',
-        otOpt150: '১.৫০x (ছুটি / রাত)',
-        otOpt100: '১.০০x (বেসিক ঘণ্টা)',
-        autoOtFormulaLabel: 'ঘণ্টাপ্রতি ওটি রেট (বেসিক ÷ ৩০ ÷ ৮):',
-        expenseSectionTitle: '২. মাসিক খরচ',
-        addItemBtn: '+ নতুন খরচ',
-        expRentLabel: 'রুম / বাড়ি ভাড়া',
-        expFoodLabel: 'খাবার ও বাজার',
-        expMobileLabel: 'মোবাইল ও ইন্টারনেট',
-        expTransportLabel: 'যাতায়াত / জ্বালানি',
-        expRemittanceLabel: 'পরিবার / দেশে পাঠানো',
-        expOtherLabel: 'অন্যান্য খরচ',
-        customNamePh: 'খরচের নাম (যেমন: জিম)',
-        customAmtPh: 'টাকার পরিমাণ',
-        saveBtn: 'সেভ করুন',
-        copyBtn: 'কপি করুন',
-        resetBtn: 'রিসেট',
-        yearlySavingsLabel: '১ বছরে সম্ভাব্য সঞ্চয়',
-        twelveMonthsBadge: '১২ মাস',
-        savedMsg: 'আপনার হিসাব এই ফোনে অটো-সেভ করা হয়েছে',
-        manualSavedMsg: 'হিসাব সফলভাবে সেভ করা হয়েছে!',
-        copiedMsg: 'হিসাবের সারসংক্ষেপ কপি হয়েছে!',
-        resetConfirm: 'সব হিসাব মুছে নতুন করে শুরু করতে চান?'
-      },
       en: {
         dir: 'ltr',
         appTitle: 'Smart Salary & Savings',
-        appSubtitle: 'Overtime, Expense & Budget Calculator',
+        appSubtitle: 'Normal & Holiday Overtime, Expense & Budget Calculator',
         netSavingsLabel: 'Net Monthly Savings',
         savingsRateLabel: 'Savings Rate',
         totalIncomeLabel: 'Total Income',
         totalExpenseLabel: 'Total Expenses',
         expenseVsIncomeLabel: 'Expense vs Income',
         incomeSectionTitle: '1. Monthly Income & Overtime',
-        otPrefix: 'OT',
+        otPrefix: 'Total OT',
         basicSalaryLabel: 'Basic Salary',
         allowanceLabel: 'Allowance / Bonus',
-        otHoursLabel: 'Overtime Hours',
-        otRuleLabel: 'OT Rule',
-        otOpt125: '1.25x (Normal)',
-        otOpt150: '1.50x (Holiday/Night)',
-        otOpt100: '1.00x (Basic)',
-        autoOtFormulaLabel: 'Hourly OT Rate (Basic ÷ 30 ÷ 8):',
+        normalOtBoxTitle: 'Normal Overtime',
+        normalOtHoursLabel: 'Normal OT Hours',
+        normalOtTypeLabel: 'Normal OT Type',
+        otOptStandard: '1.25x (Standard OT)',
+        otOptNightExtra: '1.50x (Night / Extra OT)',
+        otOptBasicHr: '1.00x (Basic Hourly)',
+        normalOtRateLabel: 'Normal Hourly Rate (Basic ÷ 30 ÷ 8):',
+        holidayOtBoxTitle: 'Holiday / Off-day Overtime',
+        holidayOtHoursLabel: 'Holiday OT Hours',
+        holidayOtTypeLabel: 'Holiday OT Rate',
+        holOpt150: '1.50x (Holiday / Off-day)',
+        holOpt200: '2.00x (Double / Public Holiday)',
+        holOpt125: '1.25x (Custom)',
+        holidayOtRateLabel: 'Holiday Hourly Rate (Basic ÷ 30 ÷ 8):',
         expenseSectionTitle: '2. Monthly Expenses',
         addItemBtn: '+ Add Item',
         expRentLabel: 'Room / Rent',
@@ -253,25 +254,80 @@
         copiedMsg: 'Summary copied to clipboard!',
         resetConfirm: 'Clear all inputs and start fresh?'
       },
+      bn: {
+        dir: 'ltr',
+        appTitle: 'স্মার্ট বেতন ও সঞ্চয় হিসাব',
+        appSubtitle: 'নরমাল ও হলিডে ওভারটাইম, খরচ ও সঞ্চয় ক্যালকুলেটর',
+        netSavingsLabel: 'মাস শেষে নিট সঞ্চয়',
+        savingsRateLabel: 'সঞ্চয়ের হার',
+        totalIncomeLabel: 'মোট আয়',
+        totalExpenseLabel: 'মোট খরচ',
+        expenseVsIncomeLabel: 'আয় বনাম খরচ',
+        incomeSectionTitle: '১. মাসিক আয় ও ওভারটাইম',
+        otPrefix: 'মোট ওটি',
+        basicSalaryLabel: 'বেসিক বেতন',
+        allowanceLabel: 'ভাতা / বোনাস',
+        normalOtBoxTitle: 'নরমাল ওভারটাইম',
+        normalOtHoursLabel: 'নরমাল ওটি ঘণ্টা',
+        normalOtTypeLabel: 'নরমাল ওটির ধরন',
+        otOptStandard: '১.২৫x (সাধারণ ওটি)',
+        otOptNightExtra: '১.৫০x (রাত / বাড়তি ওটি)',
+        otOptBasicHr: '১.০০x (বেসিক ঘণ্টা)',
+        normalOtRateLabel: 'নরমাল ঘণ্টা রেট (বেসিক ÷ ৩০ ÷ ৮):',
+        holidayOtBoxTitle: 'হলিডে / ছুটির দিনের ওভারটাইম',
+        holidayOtHoursLabel: 'হলিডে ওটি ঘণ্টা',
+        holidayOtTypeLabel: 'হলিডে ওটির রেট',
+        holOpt150: '১.৫০x (ছুটির দিন)',
+        holOpt200: '২.০০x (ডাবল / সরকারি ছুটি)',
+        holOpt125: '১.২৫x (কাস্টম)',
+        holidayOtRateLabel: 'হলিডে ঘণ্টা রেট (বেসিক ÷ ৩০ ÷ ৮):',
+        expenseSectionTitle: '২. মাসিক খরচ',
+        addItemBtn: '+ নতুন খরচ',
+        expRentLabel: 'রুম / বাড়ি ভাড়া',
+        expFoodLabel: 'খাবার ও বাজার',
+        expMobileLabel: 'মোবাইল ও ইন্টারনেট',
+        expTransportLabel: 'যাতায়াত / জ্বালানি',
+        expRemittanceLabel: 'পরিবার / দেশে পাঠানো',
+        expOtherLabel: 'অন্যান্য খরচ',
+        customNamePh: 'খরচের নাম (যেমন: জিম)',
+        customAmtPh: 'টাকার পরিমাণ',
+        saveBtn: 'সেভ করুন',
+        copyBtn: 'কপি করুন',
+        resetBtn: 'রিসেট',
+        yearlySavingsLabel: '১ বছরে সম্ভাব্য সঞ্চয়',
+        twelveMonthsBadge: '১২ মাস',
+        savedMsg: 'আপনার হিসাব এই ফোনে অটো-সেভ করা হয়েছে',
+        manualSavedMsg: 'হিসাব সফলভাবে সেভ করা হয়েছে!',
+        copiedMsg: 'হিসাবের সারসংক্ষেপ কপি হয়েছে!',
+        resetConfirm: 'সব হিসাব মুছে নতুন করে শুরু করতে চান?'
+      },
       hi: {
         dir: 'ltr',
         appTitle: 'स्मार्ट सैलरी और बचत कैलकुलेटर',
-        appSubtitle: 'ओवरटाइम, मासिक खर्च और बचत प्लानर',
+        appSubtitle: 'नॉर्मल और हॉलिडे ओवरटाइम, खर्च और बचत प्लानर',
         netSavingsLabel: 'महीने की कुल बचत',
         savingsRateLabel: 'बचत दर',
         totalIncomeLabel: 'कुल आय',
         totalExpenseLabel: 'कुल खर्च',
         expenseVsIncomeLabel: 'आय बनाम खर्च',
         incomeSectionTitle: '1. मासिक आय और ओवरटाइम',
-        otPrefix: 'ओटी',
+        otPrefix: 'कुल ओटी',
         basicSalaryLabel: 'बेसिक सैलरी',
         allowanceLabel: 'भत्ता / बोनस',
-        otHoursLabel: 'ओवरटाइम घंटे',
-        otRuleLabel: 'ओवरटाइम नियम',
-        otOpt125: '1.25x (सामान्य ओटी)',
-        otOpt150: '1.50x (छुट्टी / रात)',
-        otOpt100: '1.00x (बेसिक घंटा)',
-        autoOtFormulaLabel: 'प्रति घंटा ओटी रेट (बेसिक ÷ 30 ÷ 8):',
+        normalOtBoxTitle: 'नॉर्मल ओवरटाइम',
+        normalOtHoursLabel: 'नॉर्मल ओटी घंटे',
+        normalOtTypeLabel: 'नॉर्मल ओटी प्रकार',
+        otOptStandard: '1.25x (सामान्य ओटी)',
+        otOptNightExtra: '1.50x (रात / अतिरिक्त ओटी)',
+        otOptBasicHr: '1.00x (बेसिक घंटा)',
+        normalOtRateLabel: 'नॉर्मल प्रति घंटा रेट (बेसिक ÷ 30 ÷ 8):',
+        holidayOtBoxTitle: 'हॉलिडे / छुट्टी ओवरटाइम',
+        holidayOtHoursLabel: 'हॉलिडे ओटी घंटे',
+        holidayOtTypeLabel: 'हॉलिडे ओटी रेट',
+        holOpt150: '1.50x (छुट्टी का दिन)',
+        holOpt200: '2.00x (डबल / सार्वजनिक अवकाश)',
+        holOpt125: '1.25x (कस्टम)',
+        holidayOtRateLabel: 'हॉलिडे प्रति घंटा रेट (बेसिक ÷ 30 ÷ 8):',
         expenseSectionTitle: '2. मासिक खर्च',
         addItemBtn: '+ खर्च जोड़ें',
         expRentLabel: 'कमरा / किराया',
@@ -295,22 +351,30 @@
       ur: {
         dir: 'rtl',
         appTitle: 'اسمارٹ تنخواہ اور بچت کیلکولیٹر',
-        appSubtitle: 'اوور ٹائم، ماہانہ اخراجات اور بچت کا حساب',
+        appSubtitle: 'نارمل اور چھٹی اوور ٹائم، اخراجات اور بچت کا حساب',
         netSavingsLabel: 'ماہانہ خالص بچت',
         savingsRateLabel: 'بچت کی شرح',
         totalIncomeLabel: 'کل آمدنی',
         totalExpenseLabel: 'کل اخراجات',
         expenseVsIncomeLabel: 'آمدنی بمقابلہ اخراجات',
         incomeSectionTitle: '1. ماہانہ آمدنی اور اوور ٹائم',
-        otPrefix: 'او ٹی',
+        otPrefix: 'کل او ٹی',
         basicSalaryLabel: 'بنیادی تنخواہ',
         allowanceLabel: 'الاؤنس / بونس',
-        otHoursLabel: 'اوور ٹائم گھنٹے',
-        otRuleLabel: 'اوور ٹائم قانون',
-        otOpt125: '1.25x (عام او ٹی)',
-        otOpt150: '1.50x (چھٹی / رات)',
-        otOpt100: '1.00x (بنیادی گھنٹہ)',
-        autoOtFormulaLabel: 'فی گھنٹہ او ٹی ریٹ (بنیادی ÷ 30 ÷ 8):',
+        normalOtBoxTitle: 'نارمل اوور ٹائم',
+        normalOtHoursLabel: 'نارمل او ٹی گھنٹے',
+        normalOtTypeLabel: 'نارمل او ٹی قسم',
+        otOptStandard: '1.25x (عام او ٹی)',
+        otOptNightExtra: '1.50x (رات / اضافی او ٹی)',
+        otOptBasicHr: '1.00x (بنیادی گھنٹہ)',
+        normalOtRateLabel: 'نارمل فی گھنٹہ ریٹ (بنیادی ÷ 30 ÷ 8):',
+        holidayOtBoxTitle: 'چھٹی / آف ڈے اوور ٹائم',
+        holidayOtHoursLabel: 'چھٹی او ٹی گھنٹے',
+        holidayOtTypeLabel: 'چھٹی او ٹی ریٹ',
+        holOpt150: '1.50x (چھٹی کا دن)',
+        holOpt200: '2.00x (ڈبل / سرکاری چھٹی)',
+        holOpt125: '1.25x (کسٹم)',
+        holidayOtRateLabel: 'چھٹی فی گھنٹہ ریٹ (بنیادی ÷ 30 ÷ 8):',
         expenseSectionTitle: '2. ماہانہ اخراجات',
         addItemBtn: '+ نیا خرچ',
         expRentLabel: 'کمرہ / کرایہ',
@@ -334,22 +398,30 @@
       ar: {
         dir: 'rtl',
         appTitle: 'حاسبة الراتب والإضافي والادخار',
-        appSubtitle: 'حساب ساعات العمل الإضافي والمصاريف والادخار الشهري',
+        appSubtitle: 'إضافي عادي وإضافي العطلات والمصاريف والادخار',
         netSavingsLabel: 'صافي الادخار الشهري',
         savingsRateLabel: 'نسبة الادخار',
         totalIncomeLabel: 'إجمالي الدخل',
         totalExpenseLabel: 'إجمالي المصاريف',
         expenseVsIncomeLabel: 'الدخل مقابل المصاريف',
         incomeSectionTitle: '1. الدخل الشهري والعمل الإضافي',
-        otPrefix: 'إضافي',
+        otPrefix: 'إجمالي الإضافي',
         basicSalaryLabel: 'الراتب الأساسي',
         allowanceLabel: 'البدلات / المكافآت',
-        otHoursLabel: 'ساعات العمل الإضافي',
-        otRuleLabel: 'نظام الإضافي',
-        otOpt125: '1.25x (عادي)',
-        otOpt150: '1.50x (عطلة / ليلي)',
-        otOpt100: '1.00x (أساسي)',
-        autoOtFormulaLabel: 'سعر الساعة الإضافية (الأساسي ÷ 30 ÷ 8):',
+        normalOtBoxTitle: 'العمل الإضافي العادي',
+        normalOtHoursLabel: 'ساعات الإضافي العادي',
+        normalOtTypeLabel: 'نوع الإضافي العادي',
+        otOptStandard: '1.25x (عادي)',
+        otOptNightExtra: '1.50x (ليلي / إضافي)',
+        otOptBasicHr: '1.00x (أساسي)',
+        normalOtRateLabel: 'سعر الساعة العادي (الأساسي ÷ 30 ÷ 8):',
+        holidayOtBoxTitle: 'إضافي العطلات / أيام الراحة',
+        holidayOtHoursLabel: 'ساعات إضافي العطلات',
+        holidayOtTypeLabel: 'نسبة إضافي العطلات',
+        holOpt150: '1.50x (عطلة / راحة)',
+        holOpt200: '2.00x (مضاعف / عطلة رسمية)',
+        holOpt125: '1.25x (مخصص)',
+        holidayOtRateLabel: 'سعر ساعة العطلة (الأساسي ÷ 30 ÷ 8):',
         expenseSectionTitle: '2. المصاريف الشهرية',
         addItemBtn: '+ إضافة بند',
         expRentLabel: 'السكن / الإيجار',
@@ -373,12 +445,12 @@
     };
 
     function getCurrentLang() {
-      return document.getElementById('langSelect').value || 'bn';
+      return document.getElementById('langSelect').value || 'en';
     }
 
     function applyTranslations() {
       const lang = getCurrentLang();
-      const t = translations[lang] || translations.bn;
+      const t = translations[lang] || translations.en;
       document.documentElement.lang = lang;
       document.documentElement.dir = t.dir;
 
@@ -386,8 +458,11 @@
         'appTitle', 'appSubtitle', 'netSavingsLabel', 'savingsRateLabel',
         'totalIncomeLabel', 'totalExpenseLabel', 'expenseVsIncomeLabel',
         'incomeSectionTitle', 'basicSalaryLabel', 'allowanceLabel',
-        'otHoursLabel', 'otRuleLabel', 'otOpt125', 'otOpt150', 'otOpt100',
-        'autoOtFormulaLabel', 'expenseSectionTitle', 'addItemBtn',
+        'normalOtBoxTitle', 'normalOtHoursLabel', 'normalOtTypeLabel',
+        'otOptStandard', 'otOptNightExtra', 'otOptBasicHr', 'normalOtRateLabel',
+        'holidayOtBoxTitle', 'holidayOtHoursLabel', 'holidayOtTypeLabel',
+        'holOpt150', 'holOpt200', 'holOpt125', 'holidayOtRateLabel',
+        'expenseSectionTitle', 'addItemBtn',
         'expRentLabel', 'expFoodLabel', 'expMobileLabel', 'expTransportLabel',
         'expRemittanceLabel', 'expOtherLabel', 'saveBtn', 'copyBtn',
         'resetBtn', 'yearlySavingsLabel', 'twelveMonthsBadge'
@@ -413,7 +488,7 @@
     }
 
     function addCustomExpense(name = '', amount = '') {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       const container = document.getElementById('customExpensesList');
       const row = document.createElement('div');
       row.className = 'custom-expense-row flex gap-2 items-center';
@@ -438,8 +513,10 @@
         currency: document.getElementById('currencySelect').value,
         basicSalary: document.getElementById('basicSalary').value,
         allowance: document.getElementById('allowance').value,
-        otHours: document.getElementById('otHours').value,
-        otMultiplier: document.getElementById('otMultiplier').value,
+        normalOtHours: document.getElementById('normalOtHours').value,
+        normalOtMultiplier: document.getElementById('normalOtMultiplier').value,
+        holidayOtHours: document.getElementById('holidayOtHours').value,
+        holidayOtMultiplier: document.getElementById('holidayOtMultiplier').value,
         expRent: document.getElementById('expRent').value,
         expFood: document.getElementById('expFood').value,
         expMobile: document.getElementById('expMobile').value,
@@ -454,7 +531,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
         if (showBanner) {
-          const t = translations[getCurrentLang()] || translations.bn;
+          const t = translations[getCurrentLang()] || translations.en;
           const banner = document.getElementById('savedStatus');
           document.getElementById('savedStatusText').innerText = t.savedMsg;
           banner.classList.remove('hidden');
@@ -468,12 +545,14 @@
         if (!raw) return false;
         const data = JSON.parse(raw);
 
-        if (data.lang) document.getElementById('langSelect').value = data.lang;
+        document.getElementById('langSelect').value = data.lang || 'en';
         if (data.currency) document.getElementById('currencySelect').value = data.currency;
         document.getElementById('basicSalary').value = data.basicSalary || '';
         document.getElementById('allowance').value = data.allowance || '';
-        document.getElementById('otHours').value = data.otHours || '';
-        if (data.otMultiplier) document.getElementById('otMultiplier').value = data.otMultiplier;
+        document.getElementById('normalOtHours').value = data.normalOtHours || '';
+        if (data.normalOtMultiplier) document.getElementById('normalOtMultiplier').value = data.normalOtMultiplier;
+        document.getElementById('holidayOtHours').value = data.holidayOtHours || '';
+        if (data.holidayOtMultiplier) document.getElementById('holidayOtMultiplier').value = data.holidayOtMultiplier;
 
         document.getElementById('expRent').value = data.expRent || '';
         document.getElementById('expFood').value = data.expFood || '';
@@ -494,16 +573,26 @@
 
     function calculateAndSave() {
       const lang = getCurrentLang();
-      const t = translations[lang] || translations.bn;
+      const t = translations[lang] || translations.en;
       const currency = document.getElementById('currencySelect').value;
       const basic = getVal('basicSalary');
       const allowance = getVal('allowance');
-      const otHours = getVal('otHours');
-      const multiplier = parseFloat(document.getElementById('otMultiplier').value) || 1.25;
 
-      const hourlyOtRate = basic > 0 ? (basic / 30 / 8) * multiplier : 0;
-      const otTotal = otHours * hourlyOtRate;
-      const totalIncome = basic + allowance + otTotal;
+      const normalOtHours = getVal('normalOtHours');
+      const normalMult = parseFloat(document.getElementById('normalOtMultiplier').value) || 1.25;
+
+      const holidayOtHours = getVal('holidayOtHours');
+      const holidayMult = parseFloat(document.getElementById('holidayOtMultiplier').value) || 1.50;
+
+      const baseHourly = basic > 0 ? (basic / 30 / 8) : 0;
+      const normalHourlyRate = baseHourly * normalMult;
+      const holidayHourlyRate = baseHourly * holidayMult;
+
+      const normalOtTotal = normalOtHours * normalHourlyRate;
+      const holidayOtTotal = holidayOtHours * holidayHourlyRate;
+      const totalOtEarned = normalOtTotal + holidayOtTotal;
+
+      const totalIncome = basic + allowance + totalOtEarned;
 
       let totalExpense = 0;
       document.querySelectorAll('.expense-input').forEach(inp => {
@@ -514,8 +603,13 @@
       const netSavings = totalIncome - totalExpense;
       const yearlySavings = netSavings * 12;
 
-      document.getElementById('autoOtRateDisplay').innerText = `${hourlyOtRate.toFixed(2)} ${currency} / hr`;
-      document.getElementById('otEarnedBadge').innerText = `${t.otPrefix}: ${otTotal.toFixed(2)} ${currency}`;
+      document.getElementById('normalOtRateDisplay').innerText = `${normalHourlyRate.toFixed(2)} ${currency} / hr`;
+      document.getElementById('normalOtAmountBadge').innerText = `${normalOtTotal.toFixed(2)} ${currency}`;
+
+      document.getElementById('holidayOtRateDisplay').innerText = `${holidayHourlyRate.toFixed(2)} ${currency} / hr`;
+      document.getElementById('holidayOtAmountBadge').innerText = `${holidayOtTotal.toFixed(2)} ${currency}`;
+
+      document.getElementById('otEarnedBadge').innerText = `${t.otPrefix}: ${totalOtEarned.toFixed(2)} ${currency}`;
       document.getElementById('totalIncomeDisplay').innerText = `${totalIncome.toFixed(2)} ${currency}`;
       document.getElementById('totalExpenseDisplay').innerText = `${totalExpense.toFixed(2)} ${currency}`;
 
@@ -545,18 +639,18 @@
           ? 'bg-amber-400 h-full transition-all duration-300'
           : 'bg-emerald-500 h-full transition-all duration-300';
 
-      const hasAnyInput = basic > 0 || allowance > 0 || otHours > 0 || totalExpense > 0;
+      const hasAnyInput = basic > 0 || allowance > 0 || normalOtHours > 0 || holidayOtHours > 0 || totalExpense > 0;
       saveToStorage(hasAnyInput);
     }
 
     function manualSave() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       saveToStorage(true);
       alert(t.manualSavedMsg);
     }
 
     function resetForm() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       if (!confirm(t.resetConfirm)) return;
       localStorage.removeItem(STORAGE_KEY);
       document.querySelectorAll('input[type="number"], input[type="text"]').forEach(i => i.value = '');
@@ -566,7 +660,7 @@
     }
 
     function copySummary() {
-      const t = translations[getCurrentLang()] || translations.bn;
+      const t = translations[getCurrentLang()] || translations.en;
       const income = document.getElementById('totalIncomeDisplay').innerText;
       const expense = document.getElementById('totalExpenseDisplay').innerText;
       const savings = document.getElementById('netSavingsDisplay').innerText;
@@ -583,7 +677,7 @@
       applyTranslations();
       calculateAndSave();
       if (loaded) {
-        const t = translations[getCurrentLang()] || translations.bn;
+        const t = translations[getCurrentLang()] || translations.en;
         document.getElementById('savedStatusText').innerText = t.savedMsg;
         document.getElementById('savedStatus').classList.remove('hidden');
       }
