@@ -1,52 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Smart Salary, Overtime & Savings Calculator</title>
-  <meta name="description" content="Free online salary, automatic overtime rate, monthly expense, and savings planner." />
+  <meta name="description" content="Free salary, overtime, monthly expense, and savings calculator with Bangla, Hindi, Urdu, and Arabic support." />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 pb-20">
+<body class="bg-slate-100 text-slate-800 pb-24">
   <!-- Header -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div>
-        <h1 class="text-lg font-bold tracking-tight">Smart Salary & Savings</h1>
-        <p class="text-xs text-slate-400">Auto Overtime, Expense & Budget Calculator</p>
+        <h1 id="appTitle" class="text-lg font-bold tracking-tight">Smart Salary & Savings</h1>
+        <p id="appSubtitle" class="text-xs text-slate-400">Overtime, Expense & Budget Calculator</p>
       </div>
-      <select id="currencySelect" onchange="calculateAll()" class="bg-slate-800 text-emerald-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 outline-none">
-        <option value="AED">AED (د.إ)</option>
-        <option value="BDT">BDT (৳)</option>
-        <option value="USD">USD ($)</option>
-        <option value="SAR">SAR (﷼)</option>
-        <option value="INR">INR (₹)</option>
-        <option value="EUR">EUR (€)</option>
-      </select>
+      <div class="flex items-center gap-2">
+        <select id="langSelect" onchange="changeLanguage()" class="bg-slate-800 text-amber-300 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 outline-none">
+          <option value="bn">বাংলা</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+          <option value="ar">العربية</option>
+        </select>
+        <select id="currencySelect" onchange="calculateAndSave()" class="bg-slate-800 text-emerald-400 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 outline-none">
+          <option value="AED">AED</option>
+          <option value="BDT">BDT</option>
+          <option value="INR">INR</option>
+          <option value="PKR">PKR</option>
+          <option value="SAR">SAR</option>
+          <option value="USD">USD</option>
+        </select>
+      </div>
     </div>
   </header>
 
   <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4">
+    <!-- Saved Status Banner -->
+    <div id="savedStatus" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center justify-between">
+      <span id="savedStatusText">Saved in browser</span>
+      <span>✓</span>
+    </div>
+
     <!-- Summary Dashboard Card -->
     <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-lg space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <div>
-          <p class="text-xs text-slate-400 uppercase tracking-wider">Net Monthly Savings</p>
+          <p id="netSavingsLabel" class="text-xs text-slate-400 uppercase tracking-wider">Net Monthly Savings</p>
           <h2 id="netSavingsDisplay" class="text-3xl font-extrabold text-emerald-400 mt-0.5">0.00 AED</h2>
         </div>
         <div class="text-right">
-          <p class="text-xs text-slate-400">Savings Rate</p>
+          <p id="savingsRateLabel" class="text-xs text-slate-400">Savings Rate</p>
           <span id="savingsRateDisplay" class="inline-block bg-emerald-500/20 text-emerald-300 text-sm font-bold px-2.5 py-0.5 rounded-full mt-1">0%</span>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3 text-sm">
         <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
-          <p class="text-xs text-slate-400">Total Income</p>
+          <p id="totalIncomeLabel" class="text-xs text-slate-400">Total Income</p>
           <p id="totalIncomeDisplay" class="font-bold text-base text-white mt-0.5">0.00 AED</p>
         </div>
         <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
-          <p class="text-xs text-slate-400">Total Expenses</p>
+          <p id="totalExpenseLabel" class="text-xs text-slate-400">Total Expenses</p>
           <p id="totalExpenseDisplay" class="font-bold text-base text-rose-400 mt-0.5">0.00 AED</p>
         </div>
       </div>
@@ -54,8 +68,8 @@
       <!-- Progress Bar -->
       <div class="space-y-1">
         <div class="flex justify-between text-xs text-slate-400">
-          <span>Expense vs Income</span>
-          <span id="expenseRatioText">0% spent</span>
+          <span id="expenseVsIncomeLabel">Expense vs Income</span>
+          <span id="expenseRatioText">0%</span>
         </div>
         <div class="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden">
           <div id="expenseBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
@@ -66,74 +80,73 @@
     <!-- Income & Overtime Section -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-sm text-slate-900">1. Monthly Income & Overtime</h3>
+        <h3 id="incomeSectionTitle" class="font-bold text-sm text-slate-900">1. Monthly Income & Overtime</h3>
         <span id="otEarnedBadge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">OT: 0.00</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Basic Monthly Salary</label>
-          <input id="basicSalary" type="number" min="0" placeholder="e.g. 2500" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+          <label id="basicSalaryLabel" class="block text-xs font-semibold text-slate-600 mb-1">Basic Salary</label>
+          <input id="basicSalary" type="number" min="0" placeholder="2500" oninput="calculateAndSave()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Allowances / Bonus</label>
-          <input id="allowance" type="number" min="0" placeholder="e.g. 500" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+          <label id="allowanceLabel" class="block text-xs font-semibold text-slate-600 mb-1">Allowance / Bonus</label>
+          <input id="allowance" type="number" min="0" placeholder="500" oninput="calculateAndSave()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3 pt-1">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Overtime Hours</label>
-          <input id="otHours" type="number" min="0" placeholder="e.g. 20" oninput="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
+          <label id="otHoursLabel" class="block text-xs font-semibold text-slate-600 mb-1">Overtime Hours</label>
+          <input id="otHours" type="number" min="0" placeholder="20" oninput="calculateAndSave()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-500 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">OT Multiplier Rule</label>
-          <select id="otMultiplier" onchange="calculateAll()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:border-emerald-500 outline-none">
-            <option value="1.25">1.25x (Normal OT)</option>
-            <option value="1.50">1.50x (Holiday / Night)</option>
-            <option value="1.00">1.00x (Basic Hourly)</option>
+          <label id="otRuleLabel" class="block text-xs font-semibold text-slate-600 mb-1">OT Rule</label>
+          <select id="otMultiplier" onchange="calculateAndSave()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:border-emerald-500 outline-none">
+            <option id="otOpt125" value="1.25">1.25x (Normal)</option>
+            <option id="otOpt150" value="1.50">1.50x (Holiday/Night)</option>
+            <option id="otOpt100" value="1.00">1.00x (Basic)</option>
           </select>
         </div>
       </div>
 
-      <!-- Auto-calculated OT Rate Display -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-        <span class="text-slate-500">Auto Hourly OT Rate (Basic ÷ 30 ÷ 8):</span>
-        <span id="autoOtRateDisplay" class="font-bold text-slate-800">0.00 AED / hr</span>
+        <span id="autoOtFormulaLabel" class="text-slate-500">Hourly OT Rate (Basic ÷ 30 ÷ 8):</span>
+        <span id="autoOtRateDisplay" class="font-bold text-slate-800">0.00 / hr</span>
       </div>
     </section>
 
     <!-- Monthly Expenses Section -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-sm text-slate-900">2. Monthly Expenses</h3>
-        <button onclick="addCustomExpense()" class="text-xs font-bold text-blue-600 hover:text-blue-700">+ Add Item</button>
+        <h3 id="expenseSectionTitle" class="font-bold text-sm text-slate-900">2. Monthly Expenses</h3>
+        <button id="addItemBtn" onclick="addCustomExpense()" class="text-xs font-bold text-blue-600 hover:text-blue-700">+ Add Item</button>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Room / Rent</label>
-          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+          <label id="expRentLabel" class="block text-xs font-semibold text-slate-600 mb-1">Room / Rent</label>
+          <input id="expRent" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Food & Groceries</label>
-          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+          <label id="expFoodLabel" class="block text-xs font-semibold text-slate-600 mb-1">Food & Groceries</label>
+          <input id="expFood" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile & Internet</label>
-          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+          <label id="expMobileLabel" class="block text-xs font-semibold text-slate-600 mb-1">Mobile & Internet</label>
+          <input id="expMobile" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Transport / Fuel</label>
-          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+          <label id="expTransportLabel" class="block text-xs font-semibold text-slate-600 mb-1">Transport / Fuel</label>
+          <input id="expTransport" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Family Remittance</label>
-          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+          <label id="expRemittanceLabel" class="block text-xs font-semibold text-slate-600 mb-1">Family / Remittance</label>
+          <input id="expRemittance" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Other Bills</label>
-          <input type="number" min="0" placeholder="0" oninput="calculateAll()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
+          <label id="expOtherLabel" class="block text-xs font-semibold text-slate-600 mb-1">Other Bills</label>
+          <input id="expOther" type="number" min="0" placeholder="0" oninput="calculateAndSave()" class="expense-input w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5 focus:border-rose-400 outline-none" />
         </div>
       </div>
 
@@ -141,47 +154,313 @@
     </section>
 
     <!-- Action Buttons -->
-    <section class="flex gap-2">
-      <button onclick="resetForm()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm py-3 rounded-xl transition">Reset</button>
-      <button onclick="copySummary()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl transition shadow-sm">Copy Summary</button>
+    <section class="grid grid-cols-3 gap-2">
+      <button id="saveBtn" onclick="manualSave()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 rounded-xl transition shadow-sm">Save</button>
+      <button id="copyBtn" onclick="copySummary()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl transition shadow-sm">Copy</button>
+      <button id="resetBtn" onclick="resetForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm py-3 rounded-xl transition">Reset</button>
     </section>
 
     <!-- Yearly Projection Card -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center justify-between">
       <div>
-        <p class="text-xs font-semibold text-slate-500">Estimated 1-Year Savings</p>
+        <p id="yearlySavingsLabel" class="text-xs font-semibold text-slate-500">1-Year Savings Projection</p>
         <p id="yearlySavingsDisplay" class="text-lg font-extrabold text-slate-900 mt-0.5">0.00 AED</p>
       </div>
-      <span class="text-xs text-slate-400 bg-slate-100 px-3 py-1.5 rounded-lg">12 Months Projection</span>
+      <span id="twelveMonthsBadge" class="text-xs text-slate-400 bg-slate-100 px-3 py-1.5 rounded-lg">12 Months</span>
     </section>
   </main>
 
   <script>
+    const STORAGE_KEY = 'smart_salary_savings_v1';
+
+    const translations = {
+      bn: {
+        dir: 'ltr',
+        appTitle: 'স্মার্ট বেতন ও সঞ্চয় হিসাব',
+        appSubtitle: 'ওভারটাইম, মাসিক খরচ ও জমানোর ক্যালকুলেটর',
+        netSavingsLabel: 'মাস শেষে নিট সঞ্চয়',
+        savingsRateLabel: 'সঞ্চয়ের হার',
+        totalIncomeLabel: 'মোট আয়',
+        totalExpenseLabel: 'মোট খরচ',
+        expenseVsIncomeLabel: 'আয় বনাম খরচ',
+        incomeSectionTitle: '১. মাসিক আয় ও ওভারটাইম',
+        otPrefix: 'ওটি',
+        basicSalaryLabel: 'বেসিক বেতন',
+        allowanceLabel: 'ভাতা / বোনাস',
+        otHoursLabel: 'ওভারটাইম ঘণ্টা',
+        otRuleLabel: 'ওভারটাইমের নিয়ম',
+        otOpt125: '১.২৫x (সাধারণ ওটি)',
+        otOpt150: '১.৫০x (ছুটি / রাত)',
+        otOpt100: '১.০০x (বেসিক ঘণ্টা)',
+        autoOtFormulaLabel: 'ঘণ্টাপ্রতি ওটি রেট (বেসিক ÷ ৩০ ÷ ৮):',
+        expenseSectionTitle: '২. মাসিক খরচ',
+        addItemBtn: '+ নতুন খরচ',
+        expRentLabel: 'রুম / বাড়ি ভাড়া',
+        expFoodLabel: 'খাবার ও বাজার',
+        expMobileLabel: 'মোবাইল ও ইন্টারনেট',
+        expTransportLabel: 'যাতায়াত / জ্বালানি',
+        expRemittanceLabel: 'পরিবার / দেশে পাঠানো',
+        expOtherLabel: 'অন্যান্য খরচ',
+        customNamePh: 'খরচের নাম (যেমন: জিম)',
+        customAmtPh: 'টাকার পরিমাণ',
+        saveBtn: 'সেভ করুন',
+        copyBtn: 'কপি করুন',
+        resetBtn: 'রিসেট',
+        yearlySavingsLabel: '১ বছরে সম্ভাব্য সঞ্চয়',
+        twelveMonthsBadge: '১২ মাস',
+        savedMsg: 'আপনার হিসাব এই ফোনে অটো-সেভ করা হয়েছে',
+        manualSavedMsg: 'হিসাব সফলভাবে সেভ করা হয়েছে!',
+        copiedMsg: 'হিসাবের সারসংক্ষেপ কপি হয়েছে!',
+        resetConfirm: 'সব হিসাব মুছে নতুন করে শুরু করতে চান?'
+      },
+      hi: {
+        dir: 'ltr',
+        appTitle: 'स्मार्ट सैलरी और बचत कैलकुलेटर',
+        appSubtitle: 'ओवरटाइम, मासिक खर्च और बचत प्लानर',
+        netSavingsLabel: 'महीने की कुल बचत',
+        savingsRateLabel: 'बचत दर',
+        totalIncomeLabel: 'कुल आय',
+        totalExpenseLabel: 'कुल खर्च',
+        expenseVsIncomeLabel: 'आय बनाम खर्च',
+        incomeSectionTitle: '1. मासिक आय और ओवरटाइम',
+        otPrefix: 'ओटी',
+        basicSalaryLabel: 'बेसिक सैलरी',
+        allowanceLabel: 'भत्ता / बोनस',
+        otHoursLabel: 'ओवरटाइम घंटे',
+        otRuleLabel: 'ओवरटाइम नियम',
+        otOpt125: '1.25x (सामान्य ओटी)',
+        otOpt150: '1.50x (छुट्टी / रात)',
+        otOpt100: '1.00x (बेसिक घंटा)',
+        autoOtFormulaLabel: 'प्रति घंटा ओटी रेट (बेसिक ÷ 30 ÷ 8):',
+        expenseSectionTitle: '2. मासिक खर्च',
+        addItemBtn: '+ खर्च जोड़ें',
+        expRentLabel: 'कमरा / किराया',
+        expFoodLabel: 'खाना और राशन',
+        expMobileLabel: 'मोबाइल और इंटरनेट',
+        expTransportLabel: 'आना-जाना / फ्यूल',
+        expRemittanceLabel: 'परिवार / घर भेजना',
+        expOtherLabel: 'अन्य खर्च',
+        customNamePh: 'खर्च का नाम (जैसे: जिम)',
+        customAmtPh: 'राशि',
+        saveBtn: 'सेव करें',
+        copyBtn: 'कॉपी करें',
+        resetBtn: 'रीसेट',
+        yearlySavingsLabel: '1 साल की अनुमानित बचत',
+        twelveMonthsBadge: '12 महीने',
+        savedMsg: 'आपका डेटा इस ब्राउज़र में सेव है',
+        manualSavedMsg: 'हिसाब सेव हो गया है!',
+        copiedMsg: 'समरी कॉपी हो गई है!',
+        resetConfirm: 'क्या आप सारा डेटा मिटाकर रीसेट करना चाहते हैं?'
+      },
+      ur: {
+        dir: 'rtl',
+        appTitle: 'اسمارٹ تنخواہ اور بچت کیلکولیٹر',
+        appSubtitle: 'اوور ٹائم، ماہانہ اخراجات اور بچت کا حساب',
+        netSavingsLabel: 'ماہانہ خالص بچت',
+        savingsRateLabel: 'بچت کی شرح',
+        totalIncomeLabel: 'کل آمدنی',
+        totalExpenseLabel: 'کل اخراجات',
+        expenseVsIncomeLabel: 'آمدنی بمقابلہ اخراجات',
+        incomeSectionTitle: '1. ماہانہ آمدنی اور اوور ٹائم',
+        otPrefix: 'او ٹی',
+        basicSalaryLabel: 'بنیادی تنخواہ',
+        allowanceLabel: 'الاؤنس / بونس',
+        otHoursLabel: 'اوور ٹائم گھنٹے',
+        otRuleLabel: 'اوور ٹائم قانون',
+        otOpt125: '1.25x (عام او ٹی)',
+        otOpt150: '1.50x (چھٹی / رات)',
+        otOpt100: '1.00x (بنیادی گھنٹہ)',
+        autoOtFormulaLabel: 'فی گھنٹہ او ٹی ریٹ (بنیادی ÷ 30 ÷ 8):',
+        expenseSectionTitle: '2. ماہانہ اخراجات',
+        addItemBtn: '+ نیا خرچ',
+        expRentLabel: 'کمرہ / کرایہ',
+        expFoodLabel: 'کھانا اور راشن',
+        expMobileLabel: 'موبائل اور انٹرنیٹ',
+        expTransportLabel: 'سفر / فیول',
+        expRemittanceLabel: 'گھر بھیجنے کی رقم',
+        expOtherLabel: 'دیگر اخراجات',
+        customNamePh: 'خرچ کا نام (مثلاً: جم)',
+        customAmtPh: 'رقم',
+        saveBtn: 'محفوظ کریں',
+        copyBtn: 'کاپی کریں',
+        resetBtn: 'ری سیٹ',
+        yearlySavingsLabel: 'ایک سال کی متوقع بچت',
+        twelveMonthsBadge: '12 مہینے',
+        savedMsg: 'آپ کا حساب اس براؤزر میں محفوظ ہے',
+        manualSavedMsg: 'حساب محفوظ ہو گیا!',
+        copiedMsg: 'خلاصہ کاپی ہو گیا!',
+        resetConfirm: 'کیا آپ تمام ڈیٹا صاف کر کے دوبارہ شروع کرنا چاہتے ہیں؟'
+      },
+      ar: {
+        dir: 'rtl',
+        appTitle: 'حاسبة الراتب والإضافي والادخار',
+        appSubtitle: 'حساب ساعات العمل الإضافي والمصاريف والادخار الشهري',
+        netSavingsLabel: 'صافي الادخار الشهري',
+        savingsRateLabel: 'نسبة الادخار',
+        totalIncomeLabel: 'إجمالي الدخل',
+        totalExpenseLabel: 'إجمالي المصاريف',
+        expenseVsIncomeLabel: 'الدخل مقابل المصاريف',
+        incomeSectionTitle: '1. الدخل الشهري والعمل الإضافي',
+        otPrefix: 'إضافي',
+        basicSalaryLabel: 'الراتب الأساسي',
+        allowanceLabel: 'البدلات / المكافآت',
+        otHoursLabel: 'ساعات العمل الإضافي',
+        otRuleLabel: 'نظام الإضافي',
+        otOpt125: '1.25x (عادي)',
+        otOpt150: '1.50x (عطلة / ليلي)',
+        otOpt100: '1.00x (أساسي)',
+        autoOtFormulaLabel: 'سعر الساعة الإضافية (الأساسي ÷ 30 ÷ 8):',
+        expenseSectionTitle: '2. المصاريف الشهرية',
+        addItemBtn: '+ إضافة بند',
+        expRentLabel: 'السكن / الإيجار',
+        expFoodLabel: 'الطعام والمواد الغذائية',
+        expMobileLabel: 'الجوال والإنترنت',
+        expTransportLabel: 'المواصلات / الوقود',
+        expRemittanceLabel: 'تحويلات للأسرة',
+        expOtherLabel: 'مصاريف أخرى',
+        customNamePh: 'اسم البند (مثال: نادي)',
+        customAmtPh: 'المبلغ',
+        saveBtn: 'حفظ',
+        copyBtn: 'نسخ',
+        resetBtn: 'إعادة ضبط',
+        yearlySavingsLabel: 'الادخار المتوقع خلال سنة',
+        twelveMonthsBadge: '12 شهراً',
+        savedMsg: 'تم حفظ بياناتك تلقائياً في المتصفح',
+        manualSavedMsg: 'تم حفظ البيانات بنجاح!',
+        copiedMsg: 'تم نسخ الملخص!',
+        resetConfirm: 'هل تريد مسح جميع البيانات والبدء من جديد؟'
+      }
+    };
+
+    function getCurrentLang() {
+      return document.getElementById('langSelect').value || 'bn';
+    }
+
+    function applyTranslations() {
+      const lang = getCurrentLang();
+      const t = translations[lang] || translations.bn;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      const ids = [
+        'appTitle', 'appSubtitle', 'netSavingsLabel', 'savingsRateLabel',
+        'totalIncomeLabel', 'totalExpenseLabel', 'expenseVsIncomeLabel',
+        'incomeSectionTitle', 'basicSalaryLabel', 'allowanceLabel',
+        'otHoursLabel', 'otRuleLabel', 'otOpt125', 'otOpt150', 'otOpt100',
+        'autoOtFormulaLabel', 'expenseSectionTitle', 'addItemBtn',
+        'expRentLabel', 'expFoodLabel', 'expMobileLabel', 'expTransportLabel',
+        'expRemittanceLabel', 'expOtherLabel', 'saveBtn', 'copyBtn',
+        'resetBtn', 'yearlySavingsLabel', 'twelveMonthsBadge'
+      ];
+
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && t[id]) el.innerText = t[id];
+      });
+
+      document.querySelectorAll('.custom-name-input').forEach(inp => inp.placeholder = t.customNamePh);
+      document.querySelectorAll('.custom-amt-input').forEach(inp => inp.placeholder = t.customAmtPh);
+    }
+
+    function changeLanguage() {
+      applyTranslations();
+      calculateAndSave();
+    }
+
     function getVal(id) {
       const v = parseFloat(document.getElementById(id).value);
       return isNaN(v) || v < 0 ? 0 : v;
     }
 
-    function addCustomExpense() {
+    function addCustomExpense(name = '', amount = '') {
+      const t = translations[getCurrentLang()] || translations.bn;
       const container = document.getElementById('customExpensesList');
       const row = document.createElement('div');
-      row.className = 'flex gap-2 items-center';
+      row.className = 'custom-expense-row flex gap-2 items-center';
       row.innerHTML = `
-        <input type="text" placeholder="Expense name (e.g. Gym)" class="flex-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none" />
-        <input type="number" min="0" placeholder="Amount" oninput="calculateAll()" class="expense-input w-28 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none" />
-        <button onclick="this.parentElement.remove(); calculateAll();" class="text-rose-500 font-bold px-2 py-1 text-sm">✕</button>
+        <input type="text" value="${name}" placeholder="${t.customNamePh}" oninput="saveToStorage()" class="custom-name-input flex-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+        <input type="number" min="0" value="${amount}" placeholder="${t.customAmtPh}" oninput="calculateAndSave()" class="custom-amt-input expense-input w-28 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); calculateAndSave();" class="text-rose-500 font-bold px-2 py-1 text-sm">✕</button>
       `;
       container.appendChild(row);
     }
 
-    function calculateAll() {
+    function collectState() {
+      const customItems = [];
+      document.querySelectorAll('.custom-expense-row').forEach(row => {
+        const name = row.querySelector('.custom-name-input').value.trim();
+        const amount = row.querySelector('.custom-amt-input').value;
+        if (name || amount) customItems.push({ name, amount });
+      });
+
+      return {
+        lang: getCurrentLang(),
+        currency: document.getElementById('currencySelect').value,
+        basicSalary: document.getElementById('basicSalary').value,
+        allowance: document.getElementById('allowance').value,
+        otHours: document.getElementById('otHours').value,
+        otMultiplier: document.getElementById('otMultiplier').value,
+        expRent: document.getElementById('expRent').value,
+        expFood: document.getElementById('expFood').value,
+        expMobile: document.getElementById('expMobile').value,
+        expTransport: document.getElementById('expTransport').value,
+        expRemittance: document.getElementById('expRemittance').value,
+        expOther: document.getElementById('expOther').value,
+        customItems
+      };
+    }
+
+    function saveToStorage(showBanner = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+        if (showBanner) {
+          const t = translations[getCurrentLang()] || translations.bn;
+          const banner = document.getElementById('savedStatus');
+          document.getElementById('savedStatusText').innerText = t.savedMsg;
+          banner.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+
+        if (data.lang) document.getElementById('langSelect').value = data.lang;
+        if (data.currency) document.getElementById('currencySelect').value = data.currency;
+        document.getElementById('basicSalary').value = data.basicSalary || '';
+        document.getElementById('allowance').value = data.allowance || '';
+        document.getElementById('otHours').value = data.otHours || '';
+        if (data.otMultiplier) document.getElementById('otMultiplier').value = data.otMultiplier;
+
+        document.getElementById('expRent').value = data.expRent || '';
+        document.getElementById('expFood').value = data.expFood || '';
+        document.getElementById('expMobile').value = data.expMobile || '';
+        document.getElementById('expTransport').value = data.expTransport || '';
+        document.getElementById('expRemittance').value = data.expRemittance || '';
+        document.getElementById('expOther').value = data.expOther || '';
+
+        document.getElementById('customExpensesList').innerHTML = '';
+        if (Array.isArray(data.customItems)) {
+          data.customItems.forEach(item => addCustomExpense(item.name, item.amount));
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function calculateAndSave() {
+      const lang = getCurrentLang();
+      const t = translations[lang] || translations.bn;
       const currency = document.getElementById('currencySelect').value;
       const basic = getVal('basicSalary');
       const allowance = getVal('allowance');
       const otHours = getVal('otHours');
       const multiplier = parseFloat(document.getElementById('otMultiplier').value) || 1.25;
 
-      // Auto calculate hourly OT rate from Basic Salary (Basic / 30 days / 8 hours * multiplier)
       const hourlyOtRate = basic > 0 ? (basic / 30 / 8) * multiplier : 0;
       const otTotal = otHours * hourlyOtRate;
       const totalIncome = basic + allowance + otTotal;
@@ -196,7 +475,7 @@
       const yearlySavings = netSavings * 12;
 
       document.getElementById('autoOtRateDisplay').innerText = `${hourlyOtRate.toFixed(2)} ${currency} / hr`;
-      document.getElementById('otEarnedBadge').innerText = `OT: ${otTotal.toFixed(2)} ${currency}`;
+      document.getElementById('otEarnedBadge').innerText = `${t.otPrefix}: ${otTotal.toFixed(2)} ${currency}`;
       document.getElementById('totalIncomeDisplay').innerText = `${totalIncome.toFixed(2)} ${currency}`;
       document.getElementById('totalExpenseDisplay').innerText = `${totalExpense.toFixed(2)} ${currency}`;
 
@@ -216,7 +495,7 @@
       }
 
       document.getElementById('savingsRateDisplay').innerText = `${savingsRate}%`;
-      document.getElementById('expenseRatioText').innerText = `${expenseRatio}% spent`;
+      document.getElementById('expenseRatioText').innerText = `${expenseRatio}%`;
 
       const bar = document.getElementById('expenseBar');
       bar.style.width = `${expenseRatio}%`;
@@ -225,27 +504,50 @@
         : expenseRatio > 60
           ? 'bg-amber-400 h-full transition-all duration-300'
           : 'bg-emerald-500 h-full transition-all duration-300';
+
+      const hasAnyInput = basic > 0 || allowance > 0 || otHours > 0 || totalExpense > 0;
+      saveToStorage(hasAnyInput);
+    }
+
+    function manualSave() {
+      const t = translations[getCurrentLang()] || translations.bn;
+      saveToStorage(true);
+      alert(t.manualSavedMsg);
     }
 
     function resetForm() {
-      document.querySelectorAll('input[type="number"]').forEach(i => i.value = '');
+      const t = translations[getCurrentLang()] || translations.bn;
+      if (!confirm(t.resetConfirm)) return;
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('input[type="number"], input[type="text"]').forEach(i => i.value = '');
       document.getElementById('customExpensesList').innerHTML = '';
-      calculateAll();
+      document.getElementById('savedStatus').classList.add('hidden');
+      calculateAndSave();
     }
 
     function copySummary() {
+      const t = translations[getCurrentLang()] || translations.bn;
       const income = document.getElementById('totalIncomeDisplay').innerText;
       const expense = document.getElementById('totalExpenseDisplay').innerText;
       const savings = document.getElementById('netSavingsDisplay').innerText;
       const yearly = document.getElementById('yearlySavingsDisplay').innerText;
 
-      const text = `Monthly Budget Summary:\n• Total Income: ${income}\n• Total Expenses: ${expense}\n• Net Monthly Savings: ${savings}\n• 1-Year Projection: ${yearly}`;
+      const text = `${t.appTitle}:\n• ${t.totalIncomeLabel}: ${income}\n• ${t.totalExpenseLabel}: ${expense}\n• ${t.netSavingsLabel}: ${savings}\n• ${t.yearlySavingsLabel}: ${yearly}`;
       navigator.clipboard.writeText(text).then(() => {
-        alert('Summary copied! You can paste and share it anywhere.');
+        alert(t.copiedMsg);
       });
     }
 
-    window.addEventListener('DOMContentLoaded', calculateAll);
+    window.addEventListener('DOMContentLoaded', () => {
+      const loaded = loadFromStorage();
+      applyTranslations();
+      calculateAndSave();
+      if (loaded) {
+        const t = translations[getCurrentLang()] || translations.bn;
+        document.getElementById('savedStatusText').innerText = t.savedMsg;
+        document.getElementById('savedStatus').classList.remove('hidden');
+      }
+    });
   </script>
 </body>
 </html>
